@@ -52,7 +52,7 @@ async function handleProfileAction(e) {
   if (action === "autofill") return autofillProfileLogin(id);
   if (action === "start") return startProfile(id);
   if (action === "stop") return stopProfile(id);
-  if (action === "live-view") return dockWindowInRightMonitor(id, { expandDock: true });
+  if (action === "live-view") return openLiveViewport(id, null, { autoMinimize: true, force: true });
   if (action === "create") return openProfileModal();
   if (action === "export") return exportProfiles();
   if (action === "import") return $("importFile").click();
