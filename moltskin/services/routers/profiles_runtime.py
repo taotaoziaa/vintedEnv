@@ -38,9 +38,15 @@ router = APIRouter(tags=["profiles-runtime"])
 @router.post("/api/v1/profiles/{profile_id}/launch")
 def launch_profile(profile_id: str, payload: dict[str, Any] | None = Body(default=None)):
     get_profile_row(profile_id)
-    background = bool((payload or {}).get("background", False))
+    body = payload or {}
+    background = bool(body.get("background", False))
+    temporary_headless = bool(body.get("temporary_headless", False))
     try:
-        result = launcher.launch(profile_id, background=background)
+        result = launcher.launch(
+            profile_id,
+            background=background,
+            temporary_headless=temporary_headless,
+        )
     except launcher.LaunchError as exc:
         raise_launch_error(exc)
     return {"data": result}

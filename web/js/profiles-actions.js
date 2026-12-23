@@ -336,7 +336,9 @@ async function runBatch(action) {
 async function startProfile(id, opts = {}) {
   const profile = state.profiles.find((p) => p.id === id);
   if (!profile || state.busy.has(id)) return;
+  const useHeadless = profile.engine === "chromium" && opts.headless !== false;
   state.busy.add(id);
+  let launchResult = null;
   const dialog = $("launchMask");
   const visible = () => dialog.open && dialog.dataset.profileId === id;
   dialog.dataset.profileId = id;
@@ -351,8 +353,12 @@ async function startProfile(id, opts = {}) {
   try {
     const result = await api(`/profiles/${id}/launch`, {
       method: "POST",
-      body: JSON.stringify({ background: Boolean(opts.background) }),
+      body: JSON.stringify({
+        background: Boolean(opts.background),
+        temporary_headless: useHeadless,
+      }),
     });
+    launchResult = result;
     if (visible()) closeModal("launchMask");
     if (Array.isArray(result?.cookie_warnings) && result.cookie_warnings.length) {
       toast(`「${profile.name}」${result.cookie_warnings.join("；")}`, true);
@@ -375,7 +381,10 @@ async function startProfile(id, opts = {}) {
     await refresh();
   }
   if (profile.engine === "chromium") {
-    openLiveViewport(id, null, { autoMinimize: true, force: true });
+    openLiveViewport(id, null, {
+      autoMinimize: !(launchResult?.headless || useHeadless),
+      force: true,
+    });
   } else {
     dockWindowInRightMonitor(id, { expandDock: true, silent: true });
   }

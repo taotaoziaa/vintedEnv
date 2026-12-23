@@ -1354,6 +1354,7 @@ def _launch_impl(
         "profile_id": profile_id,
         "state": "running",
         "browser_version": browser_version,
+        "headless": headless,
     }
     if cookie_warnings:
         payload["cookie_warnings"] = cookie_warnings
