@@ -487,6 +487,11 @@ def _chromium_policy_support(capabilities: frozenset[str]) -> dict[str, bool]:
 def engine():
     """Report installed Moltskin Chromium builds and supported capabilities."""
     builds, chromium_version, problem = chromium_native.build_catalog()
+    if not chromium_version and builds:
+        managed = chromium_native._pick_managed_default(builds)
+        if managed is not None:
+            chromium_version = managed.version
+            problem = None
     installed_versions = [
         {"version": build.version, **_chromium_policy_support(build.capabilities)}
         for build in builds.values()
