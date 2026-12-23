@@ -406,6 +406,10 @@ function openLiveViewport(profileId, inlineHost = null, options = {}) {
   $("liveTabsBar").replaceChildren();
   $("liveMinHostBtn").hidden = true;
   $("liveRestoreHostBtn").hidden = false;
+  if (options.headless) {
+    $("liveMinHostBtn").hidden = true;
+    $("liveRestoreHostBtn").hidden = true;
+  }
   if (inlineHost) {
     liveViewState.inlineHost = inlineHost;
     dialog.classList.add("inline-mode");

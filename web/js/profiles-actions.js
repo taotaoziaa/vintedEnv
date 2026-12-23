@@ -383,6 +383,7 @@ async function startProfile(id, opts = {}) {
   if (profile.engine === "chromium") {
     openLiveViewport(id, null, {
       autoMinimize: !(launchResult?.headless || useHeadless),
+      headless: Boolean(launchResult?.headless || useHeadless),
       force: true,
     });
   } else {
