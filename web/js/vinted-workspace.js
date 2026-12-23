@@ -194,11 +194,14 @@
     empty.hidden = true;
     live.hidden = false;
     el("vintedLiveName").textContent = displayName(profile);
-    el("vintedLiveSub").textContent = [
-      profile.proxy?.country,
-      profile.proxy?.exit_ip,
-      profile.account_username,
-    ].filter(Boolean).join(" · ") || "运行中";
+    const inlineOpen = Boolean(document.querySelector("#vintedLiveHost #liveViewMask.inline-mode[open]"));
+    el("vintedLiveSub").textContent = inlineOpen
+      ? "内嵌视口运行中 · 外部窗口已收起"
+      : ([
+          profile.proxy?.country,
+          profile.proxy?.exit_ip,
+          profile.account_username,
+        ].filter(Boolean).join(" · ") || "运行中");
     el("vintedPreviewTitle").textContent = displayName(profile);
   }
 
@@ -284,12 +287,25 @@
     }
   }
 
+  function openInlineLive(id) {
+    const host = el("vintedLiveHost");
+    if (!host || !id || typeof window.openLiveViewport !== "function") return;
+    window.openLiveViewport(id, host, { force: true });
+    renderStage();
+  }
+
   function selectProfile(id) {
+    if (state.activeId !== id && typeof window.closeLiveViewport === "function") {
+      window.closeLiveViewport();
+    }
     state.activeId = id;
     state.allOpen = false;
     state.credVisible = false;
     state.credData = null;
     renderAll();
+    if (isRunning(currentProfile())) {
+      setTimeout(() => openInlineLive(id), 180);
+    }
   }
 
   async function openProfile(id) {
@@ -304,8 +320,8 @@
       state.activeId = id;
       log(`${displayName(profile)} 已打开`);
       await loadProfiles(true);
-      if (typeof window.openLiveViewport === "function") {
-        setTimeout(() => window.openLiveViewport(id), 350);
+      if (isRunning(state.profiles.find((item) => item.id === id))) {
+        setTimeout(() => openInlineLive(id), 700);
       }
     } catch (error) {
       log(`打开失败：${error.message}`);
@@ -319,6 +335,9 @@
   async function closeProfile(id) {
     const profile = state.profiles.find((item) => item.id === id);
     if (!profile || state.busy.has(id)) return;
+    if (state.activeId === id && typeof window.closeLiveViewport === "function") {
+      window.closeLiveViewport();
+    }
     state.busy.add(id);
     renderTabs();
     try {
@@ -485,8 +504,8 @@
     });
 
     el("vintedLiveOpen")?.addEventListener("click", () => {
-      if (state.activeId && typeof window.openLiveViewport === "function") {
-        window.openLiveViewport(state.activeId);
+      if (state.activeId) {
+        openInlineLive(state.activeId);
       } else {
         toast("当前环境没有可用的内嵌视口", true);
       }
@@ -519,11 +538,18 @@
   }
 
   function leave() {
+    if (typeof window.closeLiveViewport === "function") {
+      window.closeLiveViewport();
+    }
     if (state.refreshTimer) {
       clearInterval(state.refreshTimer);
       state.refreshTimer = null;
     }
   }
+
+  window.addEventListener("moltskin:live-closed", () => {
+    if (el("page-vinted")?.classList.contains("active")) renderStage();
+  });
 
   window.registerPageHooks?.("vinted", { open, leave });
   if (location.hash === "#/vinted") open();

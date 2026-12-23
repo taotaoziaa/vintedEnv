@@ -16,6 +16,7 @@ const liveViewState = {
   wheelRaf: 0,
   composing: false,
   tabs: [],
+  inlineHost: null,
 };
 
 function _liveSetStatus(text, offline = false) {
@@ -316,10 +317,18 @@ function closeLiveViewport() {
   liveViewState.profileId = "";
   liveViewState.targetId = "";
   liveViewState.latestBuf = null;
+  const dialog = $("liveViewMask");
+  const wasInline = dialog.classList.contains("inline-mode");
   if (pid) {
     api(`/profiles/${encodeURIComponent(pid)}/live`, { method: "DELETE" }).catch(() => {});
   }
   closeModal("liveViewMask");
+  if (wasInline) {
+    dialog.classList.remove("inline-mode");
+    document.body.appendChild(dialog);
+    liveViewState.inlineHost = null;
+    window.dispatchEvent(new CustomEvent("moltskin:live-closed", { detail: { profileId: pid } }));
+  }
 }
 
 window._syncLiveStageAiAura = function _syncLiveStageAiAura(profileId, pulseMs = 0) {
@@ -382,10 +391,13 @@ $("liveAiStopBtn")?.addEventListener("click", () => {
   if (pill) pill.hidden = true;
 });
 
-function openLiveViewport(profileId) {
+function openLiveViewport(profileId, inlineHost = null, options = {}) {
   const p = state.profiles.find((x) => x.id === profileId);
   if (!p) return toast("未找到对应窗口", true);
-  if (p.status !== "running") return toast("请先启动该窗口后再打开内嵌操控", true);
+  if (!options.force && p.status !== "running") return toast("请先启动该窗口后再打开内嵌操控", true);
+  const dialog = $("liveViewMask");
+  if (liveViewState.profileId === profileId && dialog.open) return;
+  if (dialog.open) closeLiveViewport();
   liveViewState.profileId = profileId;
   liveViewState.targetId = "";
   $("liveViewName").textContent = `#${profileSeq(profileId)} ${p.name}`;
@@ -394,10 +406,26 @@ function openLiveViewport(profileId) {
   $("liveTabsBar").replaceChildren();
   $("liveMinHostBtn").hidden = true;
   $("liveRestoreHostBtn").hidden = false;
-  openModal("liveViewMask", $("liveViewCanvas"));
+  if (inlineHost) {
+    liveViewState.inlineHost = inlineHost;
+    dialog.classList.add("inline-mode");
+    inlineHost.appendChild(dialog);
+    if (!dialog.open) dialog.show();
+    dialog.classList.add("show");
+  } else {
+    if (dialog.classList.contains("inline-mode")) {
+      dialog.classList.remove("inline-mode");
+      document.body.appendChild(dialog);
+      liveViewState.inlineHost = null;
+    }
+    openModal("liveViewMask", $("liveViewCanvas"));
+  }
   if ($("liveStage")) $("liveStage")._aiAuraUntil = 0;
   window._syncLiveStageAiAura(profileId, 0);
   _liveConnectStream(profileId, false);
+  if (inlineHost) {
+    setTimeout(() => _liveControl("minimize_window"), 700);
+  }
   setTimeout(() => $("liveViewCanvas").focus({ preventScroll: true }), 80);
 }
 
