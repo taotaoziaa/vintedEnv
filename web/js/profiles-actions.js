@@ -374,8 +374,11 @@ async function startProfile(id, opts = {}) {
     state.busy.delete(id);
     await refresh();
   }
-  if (opts.openLive) openLiveViewport(id);
-  else dockWindowInRightMonitor(id, { expandDock: true, silent: true });
+  if (profile.engine === "chromium") {
+    openLiveViewport(id, null, { autoMinimize: true, force: true });
+  } else {
+    dockWindowInRightMonitor(id, { expandDock: true, silent: true });
+  }
 }
 async function stopProfile(id) {
   state.busy.add(id); renderList();
