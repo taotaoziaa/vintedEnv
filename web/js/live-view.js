@@ -433,6 +433,44 @@ function openLiveViewport(profileId, inlineHost = null, options = {}) {
   setTimeout(() => $("liveViewCanvas").focus({ preventScroll: true }), 80);
 }
 
+function openWindowsInlineView(profileId) {
+  const p = state.profiles.find((x) => x.id === profileId);
+  if (!p) return toast("未找到对应窗口", true);
+  if (p.status !== "running") return toast("请先启动该窗口", true);
+  if ($("liveViewMask")?.open) closeLiveViewport();
+  const shell = $("winLiveShell");
+  const host = $("winLiveHost");
+  if (!shell || !host) return openLiveViewport(profileId);
+  $("winLiveTitle").textContent = `#${profileSeq(profileId)} ${p.name}`;
+  $("winLiveState").textContent = "运行中 · 应用内视口";
+  shell.dataset.profileId = profileId;
+  shell.hidden = false;
+  openLiveViewport(profileId, host, {
+    force: true,
+    headless: true,
+    autoMinimize: false,
+  });
+}
+
+window.openWindowsInlineView = openWindowsInlineView;
+
+if ($("winLiveBack")) {
+  $("winLiveBack").onclick = () => closeLiveViewport();
+}
+if ($("winLiveStop")) {
+  $("winLiveStop").onclick = () => {
+    const pid = $("winLiveShell")?.dataset.profileId || "";
+    if (!pid) return;
+    closeLiveViewport();
+    api(`/profiles/${encodeURIComponent(pid)}/stop`, { method: "POST" })
+      .then(() => refresh())
+      .catch((err) => toast(err.message, true));
+  };
+}
+window.addEventListener("moltskin:live-closed", () => {
+  if ($("winLiveShell")) $("winLiveShell").hidden = true;
+});
+
 (() => {
   const canvas = $("liveViewCanvas");
   const ime = $("liveImeProxy");

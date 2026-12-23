@@ -52,7 +52,7 @@ async function handleProfileAction(e) {
   if (action === "autofill") return autofillProfileLogin(id);
   if (action === "start") return startProfile(id);
   if (action === "stop") return stopProfile(id);
-  if (action === "live-view") return openLiveViewport(id, null, { autoMinimize: true, force: true });
+  if (action === "live-view") return openWindowsInlineView(id);
   if (action === "create") return openProfileModal();
   if (action === "export") return exportProfiles();
   if (action === "import") return $("importFile").click();
@@ -338,7 +338,6 @@ async function startProfile(id, opts = {}) {
   if (!profile || state.busy.has(id)) return;
   const useHeadless = profile.engine === "chromium" && opts.headless !== false;
   state.busy.add(id);
-  let launchResult = null;
   const dialog = $("launchMask");
   const visible = () => dialog.open && dialog.dataset.profileId === id;
   dialog.dataset.profileId = id;
@@ -358,7 +357,6 @@ async function startProfile(id, opts = {}) {
         temporary_headless: useHeadless,
       }),
     });
-    launchResult = result;
     if (visible()) closeModal("launchMask");
     if (Array.isArray(result?.cookie_warnings) && result.cookie_warnings.length) {
       toast(`「${profile.name}」${result.cookie_warnings.join("；")}`, true);
@@ -381,11 +379,7 @@ async function startProfile(id, opts = {}) {
     await refresh();
   }
   if (profile.engine === "chromium") {
-    openLiveViewport(id, null, {
-      autoMinimize: !(launchResult?.headless || useHeadless),
-      headless: Boolean(launchResult?.headless || useHeadless),
-      force: true,
-    });
+    openWindowsInlineView(id);
   } else {
     dockWindowInRightMonitor(id, { expandDock: true, silent: true });
   }
