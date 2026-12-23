@@ -2156,3 +2156,140 @@ dialog.smk-drawer::backdrop { background: rgb(15 23 42 / 32%); }
 @keyframes row-flash-kf { 0%, 60% { background: color-mix(in srgb, var(--accent) 12%, transparent); } 100% { background: transparent; } }
 .row-flash, .row-flash > td { animation: row-flash-kf 1.8s ease-out; }
 :root[data-mode="dark"] .icon-btn:hover { background: rgb(255 255 255 / 8%); color: #f8fafc; }
+
+/* 左侧环境列表：把「浏览器窗口」表格里的环境名移到主导航下方 */
+.side-env-panel {
+  display: none;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 45vh;
+  margin: 4px 3px 8px;
+  padding: 8px;
+  border: 1px solid #e2e5ec;
+  border-radius: 9px;
+  background: #ffffff;
+}
+body[data-page="windows"] .side-env-panel { display: flex; }
+.side-env-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 0 2px 6px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+}
+.side-env-head b { color: var(--accent-strong); font-size: 11px; font-weight: 700; }
+.side-env-collapse {
+  margin-inline-start: auto;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1;
+  transition: transform .15s ease;
+}
+.side-env-panel.collapsed .side-env-tools,
+.side-env-panel.collapsed .side-env-list { display: none; }
+.side-env-panel.collapsed .side-env-collapse { transform: rotate(-90deg); }
+.side-env-tools { flex: none; }
+.side-env-search {
+  width: 100%;
+  height: 27px;
+  padding: 0 8px;
+  border: 1px solid #e2eee8;
+  border-radius: 7px;
+  background: #f8fbf9;
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+  outline: 0;
+}
+.side-env-search:focus { border-color: var(--accent-border); background: #fff; }
+.side-env-filters { display: flex; gap: 4px; padding: 5px 0 6px; }
+.side-env-filter {
+  padding: 2px 7px;
+  border: 1px solid #e2eee8;
+  border-radius: 999px;
+  background: #fff;
+  color: #6b8a7a;
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.side-env-filter.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.side-env-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 1px;
+  scrollbar-width: thin;
+}
+.side-env-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 5px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.side-env-item:hover { background: #f5f8f6; }
+.side-env-item.active { background: var(--accent-soft); }
+.side-env-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+.side-env-dot.running {
+  background: var(--ok);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 15%, transparent);
+}
+.side-env-dot.error { background: var(--err); }
+.side-env-seq {
+  flex: none;
+  width: 18px;
+  color: #94a3b8;
+  font-size: 10px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.side-env-main { flex: 1; min-width: 0; }
+.side-env-main b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #1f2937;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.side-env-main small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8aa79a;
+  font-size: 10px;
+}
+.side-env-more {
+  flex: none;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+.side-env-more:hover { color: var(--text); }
+.side-env-empty { padding: 12px 6px; text-align: center; color: #9ab3a8; font-size: 11px; }

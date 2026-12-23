@@ -27,6 +27,22 @@
           <svg class="i"><use href="#i-nav-window"/></svg><span>浏览器窗口</span>
           <span class="count" id="navWindows" hidden>0</span>
         </a>
+        <div class="side-env-panel" id="sideEnvPanel" aria-label="环境列表">
+          <div class="side-env-head">
+            <span>环境</span>
+            <b id="sideEnvCount">0</b>
+            <button class="side-env-collapse" id="sideEnvCollapse" type="button" title="收起/展开环境列表" aria-label="收起或展开环境列表">▾</button>
+          </div>
+          <div class="side-env-tools" id="sideEnvTools">
+            <input class="side-env-search" id="sideEnvSearch" type="search" placeholder="搜索环境 / 备注" autocomplete="off" aria-label="搜索环境">
+            <div class="side-env-filters">
+              <button class="side-env-filter active" type="button" data-side-filter="all">全部</button>
+              <button class="side-env-filter" type="button" data-side-filter="running">运行</button>
+              <button class="side-env-filter" type="button" data-side-filter="stopped">停止</button>
+            </div>
+          </div>
+          <div class="side-env-list" id="sideEnvList"></div>
+        </div>
         <a class="nav-item" href="#/vault" data-page="vault">
           <svg class="i"><use href="#i-nav-lock"/></svg><span>密码保险箱</span>
           <span class="count" id="navVault" hidden>0</span>

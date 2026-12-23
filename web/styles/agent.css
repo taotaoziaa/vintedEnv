@@ -1999,3 +1999,40 @@
 #liveViewMask.inline-mode .live-tabstrip-bar { border-radius: 0; }
 #liveViewMask.inline-mode .live-stage { flex: 1; min-height: 0; }
 #liveViewMask.inline-mode .live-canvas { max-width: 100%; max-height: 100%; }
+
+/* 列表已移到左侧导航后，主卡片只保留“选择环境/实时视口” */
+#windowsCard.side-env-only > .toolbar,
+#windowsCard.side-env-only > .filter-bar,
+#windowsCard.side-env-only > .batch-bar,
+#windowsCard.side-env-only > .list-scroll,
+#windowsCard.side-env-only > .list-foot {
+  display: none !important;
+}
+.win-side-welcome {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--panel);
+}
+.win-side-welcome-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.win-side-welcome h2 { margin: 2px 0 0; font-size: 16px; color: var(--text); }
+.win-side-welcome p { margin: 0 0 4px; font-size: 12px; }

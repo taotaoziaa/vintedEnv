@@ -17,7 +17,7 @@
         </div>
       </header>
 
-      <div class="card list-card" id="windowsCard">
+      <div class="card list-card side-env-only" id="windowsCard">
         <div class="toolbar">
           <div class="segmented" id="tabs" role="group" aria-label="按状态筛选">
             <button data-tab="all" aria-pressed="true" class="active">全部<span class="n" id="tabAll">0</span></button>
@@ -101,6 +101,13 @@
         <div class="list-foot">
           <span class="total" id="listTotal">共 0 条</span>
           <div class="pager" id="pager"></div>
+        </div>
+
+        <div class="win-side-welcome" id="winSideWelcome">
+          <div class="win-side-welcome-mark">V</div>
+          <h2>从左侧选择环境</h2>
+          <p>点环境名即可在软件内打开；已运行的环境直接切换。</p>
+          <button class="btn primary" type="button" data-action="create">＋ 新建环境</button>
         </div>
 
         <div class="win-live-shell" id="winLiveShell" hidden>
