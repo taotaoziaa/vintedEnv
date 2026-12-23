@@ -40,6 +40,21 @@
               <button class="side-env-filter" type="button" data-side-filter="running">运行</button>
               <button class="side-env-filter" type="button" data-side-filter="stopped">停止</button>
             </div>
+            <div class="side-env-actions">
+              <label class="side-env-check-all"><input type="checkbox" id="sideEnvSelectAll"><span>全选</span></label>
+              <span class="side-env-selcount" id="sideEnvSelCount">已选 0</span>
+            </div>
+            <div class="side-env-btns">
+              <button class="side-env-act" id="sideEnvOpenSel" type="button" disabled>打开选中</button>
+              <button class="side-env-act primary" id="sideEnvOpenAll" type="button">全选打开</button>
+            </div>
+            <div class="side-env-progress" id="sideEnvProgress" hidden>
+              <div class="side-env-progress-bar"><i id="sideEnvProgressFill"></i></div>
+              <div class="side-env-progress-row">
+                <span id="sideEnvProgressText">启动中…</span>
+                <button type="button" id="sideEnvProgressCancel">取消</button>
+              </div>
+            </div>
           </div>
           <div class="side-env-list" id="sideEnvList"></div>
         </div>
