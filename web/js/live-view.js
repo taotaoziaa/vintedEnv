@@ -450,6 +450,7 @@ function openWindowsInlineView(profileId) {
     headless: true,
     autoMinimize: false,
   });
+  renderWinTabs();
 }
 
 window.openWindowsInlineView = openWindowsInlineView;
@@ -470,6 +471,95 @@ if ($("winLiveStop")) {
 window.addEventListener("moltskin:live-closed", () => {
   if ($("winLiveShell")) $("winLiveShell").hidden = true;
 });
+
+/* 多窗口标签条：所有运行中的环境并排成标签，点一下切换内嵌视口 */
+function _winTabProfiles() {
+  let rows = [];
+  try {
+    rows = (state.profiles || []).filter((profile) => profile.status === "running");
+  } catch (_) {
+    rows = [];
+  }
+  return rows.sort((a, b) => (Number(profileSeq(a.id)) || 0) - (Number(profileSeq(b.id)) || 0));
+}
+
+function _winTabAddress(profile) {
+  const proxy = profile.proxy || {};
+  return proxy.exit_ip || proxy.host || proxy.country || "系统网络";
+}
+
+function renderWinTabs() {
+  const list = $("winLiveTabList");
+  if (!list) return;
+  const rows = _winTabProfiles();
+  const all = $("winLiveTabsAll");
+  if (all) all.textContent = `全部 (${rows.length})`;
+  if (!rows.length) {
+    list.innerHTML = '<span class="win-live-tabs-empty">还没有打开的环境</span>';
+    return;
+  }
+  const activeId = liveViewState.profileId || $("winLiveShell")?.dataset.profileId || "";
+  list.innerHTML = rows.map((profile) => {
+    const error = profile.status === "crashed" || profile.status === "proxy_failed";
+    return `<div class="win-live-tab${profile.id === activeId ? " active" : ""}" data-win-tab="${esc(profile.id)}" role="button" tabindex="0" title="${esc(profile.name)}">
+      <div class="win-live-tab-top">
+        <span class="win-live-tab-name">${esc(profile.name)}</span>
+        <span class="win-live-tab-x" data-win-tab-close="${esc(profile.id)}" role="button" aria-label="关闭 ${esc(profile.name)}">×</span>
+      </div>
+      <div class="win-live-tab-ip"><span class="win-live-tab-dot${error ? " error" : ""}"></span>${esc(_winTabAddress(profile))}</div>
+    </div>`;
+  }).join("");
+}
+
+async function closeWinTab(profileId) {
+  const remaining = _winTabProfiles().filter((profile) => profile.id !== profileId);
+  if (liveViewState.profileId === profileId) {
+    if (remaining.length) openWindowsInlineView(remaining[0].id);
+    else closeLiveViewport();
+  }
+  try {
+    await api(`/profiles/${encodeURIComponent(profileId)}/stop`, { method: "POST" });
+  } catch (err) {
+    toast(err.message, true);
+  }
+  try {
+    await refresh({ silent: true });
+  } catch (_) {}
+  renderWinTabs();
+}
+
+window.renderWinTabs = renderWinTabs;
+
+if ($("winLiveTabList")) {
+  $("winLiveTabList").addEventListener("click", (event) => {
+    const closeBtn = event.target.closest("[data-win-tab-close]");
+    if (closeBtn) {
+      event.stopPropagation();
+      closeWinTab(closeBtn.dataset.winTabClose);
+      return;
+    }
+    const tab = event.target.closest("[data-win-tab]");
+    if (!tab) return;
+    const id = tab.dataset.winTab;
+    if (id && id !== liveViewState.profileId) openWindowsInlineView(id);
+  });
+  $("winLiveTabList").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const tab = event.target.closest("[data-win-tab]");
+    if (!tab || event.target.closest("[data-win-tab-close]")) return;
+    event.preventDefault();
+    const id = tab.dataset.winTab;
+    if (id && id !== liveViewState.profileId) openWindowsInlineView(id);
+  });
+}
+
+(() => {
+  const rows = $("rows");
+  if (rows && typeof MutationObserver === "function") {
+    new MutationObserver(() => renderWinTabs()).observe(rows, { childList: true });
+  }
+  window.addEventListener("load", () => setTimeout(renderWinTabs, 350));
+})();
 
 (() => {
   const canvas = $("liveViewCanvas");
