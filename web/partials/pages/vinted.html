@@ -1,0 +1,115 @@
+    <!-- ============ Vinted 工作台 ============ -->
+    <section class="page" id="page-vinted" data-page="vinted">
+      <header class="page-head vinted-head">
+        <div class="page-title">
+          <h1>Vinted 工作台</h1>
+          <p>多店铺环境 · 标签切换 · 账号资料</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="vintedBatchBtn" type="button">批量打开</button>
+          <button class="btn" id="vintedAllBtn" type="button">全部店铺</button>
+          <button class="btn primary" id="vintedNewBtn" type="button">新建环境</button>
+        </div>
+      </header>
+
+      <div class="vinted-tabs" id="vintedTabs" role="tablist" aria-label="已打开的店铺"></div>
+
+      <div class="vinted-workspace">
+        <aside class="vinted-panel vinted-envs" aria-label="环境列表">
+          <div class="vinted-search">
+            <input class="input" id="vintedSearch" type="search" autocomplete="off"
+              placeholder="搜索环境 / 备注 / IP" aria-label="搜索环境">
+          </div>
+          <div class="vinted-env-list" id="vintedEnvList"></div>
+        </aside>
+
+        <section class="vinted-panel vinted-stage" id="vintedStage" aria-label="当前店铺">
+          <div class="vinted-stage-empty" id="vintedStageEmpty">
+            <div class="vinted-stage-mark">V</div>
+            <h2>选择一个环境</h2>
+            <p>左侧点选店铺，或点「批量打开」。</p>
+          </div>
+          <div class="vinted-stage-live" id="vintedStageLive" hidden>
+            <div class="vinted-stage-bar">
+              <div>
+                <div class="vinted-stage-name" id="vintedLiveName">—</div>
+                <div class="vinted-stage-sub" id="vintedLiveSub">—</div>
+              </div>
+              <div class="vinted-stage-actions">
+                <button class="btn small" id="vintedLiveOpen" type="button">打开内嵌视口</button>
+                <button class="btn small danger" id="vintedLiveStop" type="button">关闭</button>
+              </div>
+            </div>
+            <div class="vinted-stage-preview">
+              <div class="vinted-preview-grid" aria-hidden="true"></div>
+              <div class="vinted-preview-copy">
+                <strong id="vintedPreviewTitle">Vinted 页面</strong>
+                <span>点击「打开内嵌视口」可在工作台内点击、滚动、输入。</span>
+              </div>
+            </div>
+          </div>
+          <div class="vinted-all" id="vintedAll" hidden></div>
+        </section>
+
+        <aside class="vinted-panel vinted-account" aria-label="当前账号资料">
+          <div class="vinted-account-empty" id="vintedAccountEmpty">
+            <div class="vinted-account-mark">◎</div>
+            <p>选择环境后显示账号资料</p>
+          </div>
+          <div class="vinted-account-body" id="vintedAccountBody" hidden>
+            <div class="vinted-account-head">
+              <div class="vinted-account-title">
+                <strong id="vintedAccName">—</strong>
+                <span id="vintedAccSub">—</span>
+              </div>
+              <span class="vinted-badge" id="vintedAccStatus">—</span>
+            </div>
+
+            <div class="vinted-field">
+              <div class="vinted-field-label">📧 邮箱</div>
+              <div class="vinted-field-value">
+                <b id="vintedAccEmail">—</b>
+                <button class="btn small" id="vintedCopyEmail" type="button">复制</button>
+              </div>
+            </div>
+
+            <div class="vinted-field">
+              <div class="vinted-field-label">📱 号码</div>
+              <div class="vinted-field-value">
+                <b id="vintedAccPhone">—</b>
+                <button class="btn small" id="vintedCopyPhone" type="button">复制</button>
+              </div>
+            </div>
+
+            <div class="vinted-field">
+              <div class="vinted-field-label">🔐 2FA</div>
+              <div class="vinted-field-value">
+                <b id="vintedAccTotp">—</b>
+                <button class="btn small" id="vintedTotpBtn" type="button">获取</button>
+              </div>
+            </div>
+
+            <div class="vinted-field">
+              <div class="vinted-field-label">🔑 密码</div>
+              <div class="vinted-field-value">
+                <b id="vintedAccPassword">••••••</b>
+                <button class="btn small" id="vintedCredBtn" type="button">显示</button>
+              </div>
+            </div>
+
+            <div class="vinted-field vinted-notes">
+              <div class="vinted-field-label">📝 备注</div>
+              <textarea class="input" id="vintedNotes" rows="5"
+                placeholder="账号状态、养号阶段、备用信息…"></textarea>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="vinted-status" aria-label="工作台状态">
+        <span id="vintedEngine">引擎检测中…</span>
+        <span id="vintedRunning">运行 0</span>
+        <span id="vintedBatch">批量：空闲</span>
+        <span class="vinted-log" id="vintedLog">准备就绪</span>
+      </footer>
+    </section>
